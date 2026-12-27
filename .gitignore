@@ -23,3 +23,6 @@ seed/seed_backup.json
 
 # Scratch files
 test-smtp.js
+
+# Local git worktrees
+.claude/worktrees/
