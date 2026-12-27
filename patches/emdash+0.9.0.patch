@@ -1,0 +1,44 @@
+diff --git a/node_modules/emdash/dist/astro/middleware.mjs b/node_modules/emdash/dist/astro/middleware.mjs
+index e806144..aa452cc 100644
+--- a/node_modules/emdash/dist/astro/middleware.mjs
++++ b/node_modules/emdash/dist/astro/middleware.mjs
+@@ -1489,7 +1489,7 @@ var EmDashRuntime = class EmDashRuntime {
+ 			const routeKey = path.replace(LEADING_SLASH_PATTERN, "");
+ 			let body = void 0;
+ 			try {
+-				body = await request.json();
++				body = await request.clone().json();
+ 			} catch {}
+ 			return routeRegistry.invoke(pluginId, routeKey, {
+ 				request,
+@@ -1650,7 +1650,7 @@ var EmDashRuntime = class EmDashRuntime {
+ 		const routeName = path.replace(LEADING_SLASH_PATTERN, "");
+ 		let body = void 0;
+ 		try {
+-			body = await request.json();
++			body = await request.clone().json();
+ 		} catch {}
+ 		try {
+ 			const headers = sanitizeHeadersForSandbox(request.headers);
+diff --git a/node_modules/emdash/src/emdash-runtime.ts b/node_modules/emdash/src/emdash-runtime.ts
+index 4a216e7..3ddf84a 100644
+--- a/node_modules/emdash/src/emdash-runtime.ts
++++ b/node_modules/emdash/src/emdash-runtime.ts
+@@ -2208,7 +2208,7 @@ export class EmDashRuntime {
+ 
+ 			let body: unknown = undefined;
+ 			try {
+-				body = await request.json();
++				body = await request.clone().json();
+ 			} catch {
+ 				// No body or not JSON
+ 			}
+@@ -2457,7 +2457,7 @@ export class EmDashRuntime {
+ 
+ 		let body: unknown = undefined;
+ 		try {
+-			body = await request.json();
++			body = await request.clone().json();
+ 		} catch {
+ 			// No body or not JSON
+ 		}
