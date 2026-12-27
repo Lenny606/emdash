@@ -42,7 +42,7 @@ jobs:
           # dist = standalone Node server; package files + packages/ (in-process
           # email-client plugin) are needed to install runtime deps on the server;
           # astro.config.mjs + seed/ are used by EmDash at startup.
-          source: "dist/**,package.json,package-lock.json,astro.config.mjs,seed/**,packages/**"
+          source: "dist/**,package.json,package-lock.json,astro.config.mjs,seed/**,packages/**,patches/**"
           target: ${{ secrets.DEPLOY_PATH }}
           rm: false
 
