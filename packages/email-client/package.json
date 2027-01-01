@@ -7,10 +7,10 @@
     "./sandbox": "./src/sandbox-entry.ts"
   },
   "dependencies": {
-    "nodemailer": "^6.9.13"
+    "nodemailer": "^11.4.1"
   },
   "devDependencies": {
-    "@types/nodemailer": "^6.4.14",
+    "@types/nodemailer": "^8.0.2",
     "emdash": "^0.9.0"
   }
 }

@@ -43,5 +43,8 @@
       "better-sqlite3",
       "esbuild"
     ]
+  },
+  "overrides": {
+    "@astrojs/language-server": "~2.16.16"
   }
 }
