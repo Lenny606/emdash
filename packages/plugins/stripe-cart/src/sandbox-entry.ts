@@ -1,5 +1,4 @@
-import { definePlugin } from "emdash";
-import type { PluginContext } from "emdash";
+import type { PluginContext, SandboxedPlugin, SandboxedRequest } from "emdash/plugin";
 import { z } from "astro/zod";
 import Stripe from "stripe";
 import {
@@ -87,7 +86,7 @@ function newId(): string {
 }
 
 /** True only when the request's host is loopback — the gate for mock mode. */
-function isLocalhostRequest(request: Request): boolean {
+function isLocalhostRequest(request: SandboxedRequest): boolean {
 	try {
 		const host = new URL(request.url).hostname.replace(/^\[|\]$/g, "");
 		return host === "localhost" || host === "127.0.0.1" || host === "::1";
@@ -474,7 +473,7 @@ async function ordersListBlocks(ctx: PluginContext, filter: string): Promise<unk
 	return blocks;
 }
 
-export default definePlugin({
+export default {
 	routes: {
 		// Public: storefront bootstrap (publishable key is safe to expose).
 		config: {
@@ -495,7 +494,7 @@ export default definePlugin({
 			public: true,
 			input: checkoutInput,
 			handler: async (
-				routeCtx: { input: z.infer<typeof checkoutInput>; request: Request },
+				routeCtx: { input: z.infer<typeof checkoutInput>; request: SandboxedRequest },
 				ctx: PluginContext,
 			) => {
 				const config = await resolveConfig(ctx);
@@ -656,22 +655,22 @@ export default definePlugin({
 		},
 
 		// Public: Stripe webhook. Verifies the signature against the RAW body,
-		// so this route deliberately declares no `input` schema (which would
-		// consume/parse the body before we can verify it). Throws on failure so
-		// Stripe sees a non-2xx and retries.
+		// so this route asks for the body as unparsed text and declares no
+		// `input` schema. Throws on failure so Stripe sees a non-2xx and retries.
 		webhook: {
 			public: true,
-			handler: async (routeCtx: { request: Request }, ctx: PluginContext) => {
+			request: { body: "text", headers: ["stripe-signature"] },
+			handler: async (routeCtx: { input: string; request: SandboxedRequest }, ctx: PluginContext) => {
 				const config = await resolveConfig(ctx);
 				if (!config.secretKey || !config.webhookSecret) {
 					throw new Error("Stripe webhook not configured");
 				}
 				const stripe = makeStripe(config.secretKey);
 
-				const signature = routeCtx.request.headers.get("stripe-signature");
+				const signature = routeCtx.request.headers["stripe-signature"];
 				if (!signature) throw new Error("Missing stripe-signature header");
 
-				const rawBody = await routeCtx.request.text();
+				const rawBody = routeCtx.input;
 				let event: Stripe.Event;
 				try {
 					event = await stripe.webhooks.constructEventAsync(
@@ -737,7 +736,7 @@ export default definePlugin({
 		// page at /faktura/[id] to output. Never exposes unpaid/foreign orders.
 		invoice: {
 			public: true,
-			handler: async (routeCtx: { request: Request }, ctx: PluginContext) => {
+			handler: async (routeCtx: { request: SandboxedRequest }, ctx: PluginContext) => {
 				const url = new URL(routeCtx.request.url);
 				const id = url.searchParams.get("id") ?? "";
 				const token = url.searchParams.get("t") ?? "";
@@ -841,4 +840,4 @@ export default definePlugin({
 			},
 		},
 	},
-});
+} satisfies SandboxedPlugin;

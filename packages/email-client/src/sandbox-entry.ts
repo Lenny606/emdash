@@ -1,5 +1,4 @@
-import { definePlugin } from "emdash";
-import type { PluginContext } from "emdash";
+import type { PluginContext, SandboxedPlugin } from "emdash/plugin";
 import nodemailer, { type Transporter } from "nodemailer";
 
 /** Subset of EmailMessage we care about (matches emdash's EmailMessage). */
@@ -130,7 +129,7 @@ function settingsBlocks(current: SmtpSettings & { hasPass: boolean }) {
 	];
 }
 
-export default definePlugin({
+export default {
 	hooks: {
 		// Exclusive transport provider for EmDash's email pipeline.
 		"email:deliver": {
@@ -254,4 +253,4 @@ export default definePlugin({
 			},
 		},
 	},
-});
+} satisfies SandboxedPlugin;

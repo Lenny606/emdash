@@ -9,6 +9,8 @@ import { google } from "emdash/auth/providers/google";
 
 export default defineConfig({
 	output: "server",
+	// The default ("jsx") drops spaces between elements on separate lines.
+	compressHTML: true,
 	adapter: node({
 		mode: "standalone",
 	}),
